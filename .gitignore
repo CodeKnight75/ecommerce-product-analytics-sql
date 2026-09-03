@@ -1,0 +1,5 @@
+# Raw Olist CSVs are intentionally excluded from GitHub
+data/
+*.db
+*.sqlite
+__pycache__/
