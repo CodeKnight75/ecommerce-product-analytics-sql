@@ -19,25 +19,17 @@ SELECT
         category_translation.product_category_name_english,
         products.product_category_name
     ) AS category,
-
     ROUND(SUM(order_items.price + order_items.freight_value), 2) AS revenue,
-
     COUNT(DISTINCT order_items.order_id) AS orders
-
 FROM orders
-
 INNER JOIN order_items
     ON orders.order_id = order_items.order_id
-
 INNER JOIN products
     ON order_items.product_id = products.product_id
-
 LEFT JOIN category_translation
     ON products.product_category_name =
        category_translation.product_category_name
-
 WHERE orders.order_status NOT IN ('canceled', 'unavailable')
-
 GROUP BY category
 ORDER BY revenue DESC
 LIMIT 10;
@@ -138,70 +130,49 @@ WITH category_revenue AS (
             category_translation.product_category_name_english,
             products.product_category_name
         ) AS category,
-
         SUM(order_items.price + order_items.freight_value) AS revenue,
-
         COUNT(DISTINCT order_items.order_id) AS orders
-
     FROM orders
-
     INNER JOIN order_items
         ON orders.order_id = order_items.order_id
-
     INNER JOIN products
         ON order_items.product_id = products.product_id
-
     LEFT JOIN category_translation
         ON products.product_category_name =
            category_translation.product_category_name
-
     WHERE orders.order_status NOT IN ('canceled', 'unavailable')
-
     GROUP BY category
 ),
-
+    
 category_rating AS (
     SELECT
         COALESCE(
             category_translation.product_category_name_english,
             products.product_category_name
         ) AS category,
-
         AVG(reviews.review_score) AS avg_rating,
-
         COUNT(DISTINCT reviews.review_id) AS reviews
-
     FROM reviews
-
     INNER JOIN order_items
         ON reviews.order_id = order_items.order_id
-
     INNER JOIN products
         ON order_items.product_id = products.product_id
-
     LEFT JOIN category_translation
         ON products.product_category_name =
            category_translation.product_category_name
-
     GROUP BY category
-
     HAVING COUNT(DISTINCT reviews.review_id) >= 100
 )
-
 SELECT
     category_revenue.category,
     ROUND(category_revenue.revenue, 2) AS revenue,
     category_revenue.orders,
     ROUND(category_rating.avg_rating, 2) AS avg_rating,
     category_rating.reviews
-
 FROM category_revenue
-
 INNER JOIN category_rating
     ON category_revenue.category = category_rating.category
-
 WHERE category_rating.avg_rating >= 4.0
-
 ORDER BY category_revenue.revenue DESC;
 
 -- Q9. Monthly revenue growth using a window function.
